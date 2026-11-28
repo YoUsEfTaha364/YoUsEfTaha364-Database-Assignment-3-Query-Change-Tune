@@ -56,7 +56,7 @@ Fill in your actual run results before submitting:
 - Sequence current_value after the rollback in 3.3: ___
 - Invoices carrying the lost number (COUNT): ___ (expected 0)
 
-# 3.1 — Why a SEQUENCE
+## 3.1 — Why a SEQUENCE
 
 Finance wants every new invoice to get a readable number like
 LAB-INV-2026-000001, and the number must keep increasing even when
@@ -77,7 +77,7 @@ supplies just the running number.
 The sequence starts at 6 because the seeded invoices already use
 000001 to 000005.
 
-# 3.2 — The new invoice
+## 3.2 — The new invoice
 
 One invoice for an existing student (STU-2026-001 in the file), 4,500 EGP,
 due in 30 days (DATEADD(DAY, 30, SYSUTCDATETIME())), nothing paid yet
@@ -85,7 +85,7 @@ due in 30 days (DATEADD(DAY, 30, SYSUTCDATETIME())), nothing paid yet
 It takes the next sequence value, so on a first run it becomes
 LAB-INV-2026-000006.
 
-# 3.3 — What a rollback does to a sequence number
+## 3.3 — What a rollback does to a sequence number
 
 A developer takes a number inside a transaction and then cancels it
 (ROLLBACK TRANSACTION). The number is lost: the rollback undoes the
@@ -103,3 +103,27 @@ the guarantee that each number is handed out exactly once.
 Note: re-running the whole file creates a later number in 3.2, not
 000006, because the sequence never goes backwards. That is the same gap
 behaviour, not an error.
+
+## Task 4 — Next Summer's Timetable
+
+File: sql/04_next_summer_timetable.sql
+Summer 2027 offers exactly the same sections as the most recent term, so
+they are copied in a single INSERT INTO ... SELECT, not typed one by one.
+Source term: Spring 2027 (TermId 2) — the most recent term before
+  Summer 2027. This matters: Summer 2027 itself now has the latest
+  StartDate (15 Jun 2027), so a plain TOP 1 ORDER BY StartDate DESC
+  would pick Summer itself, which has no sections yet, and copy nothing.
+  The query therefore excludes the Summer term (Id <> @SummerTermId)
+  before taking the latest StartDate.
+Target term: Summer 2027 (TermId 3, TermCode 2027-3), created in
+  Task 2, found by its code rather than a hard-coded Id.
+Copied as-is: CourseId, SectionCode, Capacity, Location, DeliveryMode,
+  Status. Not copied: Id (IDENTITY) and RowVersion (auto-generated).
+  CreatedAtUtc is set to now, because these are new sections.
+The Fall 2026 section (CS-101-A, TermId 1) is not copied — only the
+  most recent term's sections are.
+A NOT EXISTS guard (same CourseId + SectionCode already in Summer
+  2027) makes a second run insert 0 rows instead of duplicating sections.
+Expected on the stand-in: 3 new rows in Summer 2027, Ids 5–7 —
+CS-101-A (30, Hall A), CS-201-A (25, Hall B), MATH-101-A (40, no location).
+The final SELECT in the file shows them.
