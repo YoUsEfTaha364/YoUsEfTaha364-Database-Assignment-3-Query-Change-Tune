@@ -26,9 +26,8 @@ Medium LAB-INV-2026-000001 (7,000 owed), Low LAB-INV-2026-000004
 (6,000 owed). LAB-INV-2026-000003 is fully paid and LAB-INV-2026-000005
 has a total of 0, so neither is in the list.
 
-
-
 ## Task 2 — A New Department
+
 File: sql/02_new_department.sql
 2.1 — Department Data Science & Artificial Intelligence, code DSAI.
 2.2 — Course Introduction to Data Analysis, code DSAI-101, 3 credit
@@ -46,3 +45,61 @@ Department 4, Course 5, Term 3, Role 4. Task 4 copies sections into Term 3,
 and Task 11 updates the DSAI courses and removes the TA role, so keep the
 codes exactly as above.
 
+## Task 3 — Invoice Numbers
+
+File: sql/03_invoice_numbers.sql
+Fill in your actual run results before submitting:
+
+- Student used in 3.2: ___
+- Invoice created in 3.2: ___ (amount 4,500 EGP, PaidAmount 0)
+- Number taken then lost in 3.3: ___
+- Sequence current_value after the rollback in 3.3: ___
+- Invoices carrying the lost number (COUNT): ___ (expected 0)
+
+# 3.1 — Why a SEQUENCE
+
+Finance wants every new invoice to get a readable number like
+LAB-INV-2026-000001, and the number must keep increasing even when
+invoices are created from different applications. It must not depend on
+any single table.
+That rules out the two obvious alternatives:
+IDENTITY belongs to one table. Only inserts into finance.Invoices
+  could use it, and the number would be tied to that table's rows.
+MAX(InvoiceNumber) + 1 races. Two applications reading the same MAX
+  at the same time would both try to insert the same next number, and one
+  of them would fail — or worse, both would succeed with a duplicate.
+A SEQUENCE lives on its own, outside any table. Any application can call
+NEXT VALUE FOR finance.InvoiceNumberSeq and SQL Server hands out each
+number exactly once, atomically, so the numbers keep increasing no matter
+where the invoice is created from. The readable part is only formatting:
+'LAB-INV-2026-' + FORMAT(next value, '000000') — the sequence itself
+supplies just the running number.
+The sequence starts at 6 because the seeded invoices already use
+000001 to 000005.
+
+# 3.2 — The new invoice
+
+One invoice for an existing student (STU-2026-001 in the file), 4,500 EGP,
+due in 30 days (DATEADD(DAY, 30, SYSUTCDATETIME())), nothing paid yet
+(PaidAmount 0), currency EGP, TermId 1, Status 1 like the seeded invoices.
+It takes the next sequence value, so on a first run it becomes
+LAB-INV-2026-000006.
+
+# 3.3 — What a rollback does to a sequence number
+
+A developer takes a number inside a transaction and then cancels it
+(ROLLBACK TRANSACTION). The number is lost: the rollback undoes the
+invoice, but it does not give the sequence number back.
+That is by design, not a bug. Sequences are not transactional, so that
+two transactions never block each other waiting for a number, and a number
+is never handed out twice. The price is gaps: a cancelled transaction
+leaves a hole in the numbering, and the next invoice gets the number after
+the lost one.
+On a first run: 3.3 takes 000007, rolls back, so 000007 never appears
+in finance.Invoices (COUNT = 0) and the sequence current_value is
+already 7. The next real invoice will get 000008. Gaps are normal and
+must never be "fixed" by reusing a lost number — reusing it would break
+the guarantee that each number is handed out exactly once.
+Note: re-running the whole file creates a later number in 3.2, not
+000006, because the sequence never goes backwards. That is the same gap
+behaviour, not an error.
