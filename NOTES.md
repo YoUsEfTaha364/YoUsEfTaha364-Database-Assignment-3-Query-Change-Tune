@@ -127,3 +127,41 @@ A NOT EXISTS guard (same CourseId + SectionCode already in Summer
 Expected on the stand-in: 3 new rows in Summer 2027, Ids 5–7 —
 CS-101-A (30, Hall A), CS-201-A (25, Hall B), MATH-101-A (40, no location).
 The final SELECT in the file shows them.
+
+
+## Task06
+
+# expected 
+
+SELECT
+  |
+TOP (15)
+  |
+SORT (Remaining DESC)
+  |
+COMPUTE SCALAR
+  |
+NESTED LOOPS (INNER JOIN)
+  |                 |
+Invoices seek      StudentProfiles Seek
+
+# differ from execution 
+
+ appaered index scan because it was search according to 2 columns
+
+# explanation
+
+1. **SELECT:** Returns the final result set to the user.
+2. **Compute Scalar:** Calculates expressions such as Remaining and Urgency.
+3. **Top:** Limits the output to the first 15 rows.
+4. **Gather Streams:** Collects rows from multiple parallel threads into a single stream.
+5. **Nested Loops:** Performs the INNER JOIN by finding matching rows in the second table for each row from the first table.
+6. **Sort:** Sorts the rows by Remaining in descending order.
+7. **Clustered Index Scan:** Reads and examines rows from the Invoices table using its clustered index.
+8. **Clustered Index Seek:** Locates matching rows in StudentProfiles using its clustered index and the Id value.
+
+
+
+
+
+
