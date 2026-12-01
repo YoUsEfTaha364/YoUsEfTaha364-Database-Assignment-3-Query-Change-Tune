@@ -163,5 +163,92 @@ Invoices seek      StudentProfiles Seek
 
 
 
+## task07
 
+# 7.1
+
+ before it used index scan and read more trhan 4000 
+ it uses built in functions that implemented on all colums 
+
+ after logical pages read became 77
+
+ i used interval and deleted functions
+
+ # 7.2
+
+ before 
+  logical reads 1871, 
+
+  after
+
+  logical reads 72, physical reads 0,
+
+  because using built in functions 
+
+# 7.3
+
+ before 
+ logical more than 5000
+
+ after 
+ logical 200
+
+ because using left function i used like 
+
+# 7.4
+
+ before 
+ logical was 11000
+
+ after 
+  logical became 4
+
+
+  the reason it was used id in incorrect form 
+
+  # 7.5
+
+  before 
+  logical more than 3
+
+  after 
+  logical 0
+
+  because column uses varchar 
+  and search by Nvarchar
+
+# 7.6
+
+before 
+logical more than 4000
+after
+logical 
+
+it is case insinsitivr 
+no need for upper function 
+
+
+# 7.7
+before
+more than 5000
+
+after 
+189
+
+# 7.8
+
+DECLARE @LastName NVARCHAR(100) = N'Hassan';
+
+SELECT Id, FirstName, Email
+FROM [identity].Users
+WHERE LastName = ISNULL(@LastName, LastName);
+
+and 
+
+DECLARE @LastName NVARCHAR(100) = N'Hassan';
+
+SELECT Id, FirstName, Email
+FROM identity.Users
+WHERE LastName = ISNULL(@LastName, LastName)
+OPTION (RECOMPILE);
 
