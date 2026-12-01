@@ -287,3 +287,43 @@ The `Id` column is the Primary Key, so every value is guaranteed to be unique.
 SQL Server recognizes that duplicate values cannot exist in this column. Therefore, it does not need a Hash Match (Aggregate) or Stream Aggregate operator to remove duplicates.
 
 The execution plan can simply read the values from the clustered index and return them. The DISTINCT operation is effectively optimized away.
+
+## task10
+
+
+
+The choice between numeric IDs and GUIDs depends on the system's requirements, especially storage, performance, and distributed data generation.
+
+# Numeric IDs (INT / BIGINT)
+
+**Advantages:**
+- Smaller storage requirements (INT = 4 bytes, BIGINT = 8 bytes).
+- Smaller indexes, which can improve index performance and reduce storage costs.
+- Sequential values generated using IDENTITY can reduce page splits in clustered indexes.
+- Easier to read, debug, and work with.
+
+**Disadvantages:**
+- IDs are not guaranteed to be globally unique across independent databases.
+- Generating IDs independently in distributed systems is more difficult.
+- Sequential IDs can expose information about record counts and creation order.
+
+# GUIDs (UNIQUEIDENTIFIER)
+
+**Advantages:**
+- Practically globally unique.
+- Can be generated independently by different services or databases.
+- Can be generated before inserting a record into the database.
+- Useful in distributed systems and when merging data from multiple sources.
+
+**Disadvantages:**
+- Requires 16 bytes of storage.
+- Produces larger indexes and increases storage requirements.
+- Random GUIDs generated with NEWID() can cause page splits and index fragmentation when used as clustered keys.
+- Harder to read and debug.
+
+# When Should We Use Each?
+
+- **INT:** For small or medium-sized tables where the expected number of records fits within its range.
+- **BIGINT:** For large tables that may require more numeric IDs than INT can support.
+- **GUID:** For distributed systems, microservices, or applications that need to generate unique IDs independently before communicating with the database.
+
