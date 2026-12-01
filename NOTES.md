@@ -252,3 +252,15 @@ FROM identity.Users
 WHERE LastName = ISNULL(@LastName, LastName)
 OPTION (RECOMPILE);
 
+# task8
+
+ i used the example of task 6
+ it contained a sort that uses spill to disc 
+
+ * spill to disc mean : a memory created for specific number of rows 
+   when it needs more than it created memory and use HD make it slow
+
+ because it compute remaining and used in order by
+ this made the problem because it uses a computed value
+
+ i solved by add RemainingAmount column
