@@ -264,3 +264,26 @@ OPTION (RECOMPILE);
  this made the problem because it uses a computed value
 
  i solved by add RemainingAmount column
+
+ # task9
+  with no index ->hash match used 
+
+  read rows 
+  compute hash -> stored in hash table
+
+  * stream aggregate is the ncheaper way it sort and if a value repaeated it ignored
+
+### DISTINCT on an Already Unique Column
+
+I executed:
+
+```sql
+SELECT DISTINCT Id
+FROM finance.Invoices;
+```
+
+The `Id` column is the Primary Key, so every value is guaranteed to be unique.
+
+SQL Server recognizes that duplicate values cannot exist in this column. Therefore, it does not need a Hash Match (Aggregate) or Stream Aggregate operator to remove duplicates.
+
+The execution plan can simply read the values from the clustered index and return them. The DISTINCT operation is effectively optimized away.
