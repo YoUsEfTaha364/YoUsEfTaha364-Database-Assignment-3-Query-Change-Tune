@@ -401,3 +401,41 @@ the archive. A row ends up either in Announcements or in the archive,
 never both and never neither. The filter is
 ExpiresAtUtc < DATEADD(MONTH, -6, SYSUTCDATETIME()); 
 
+
+
+## Task 13 
+File: sql/13_website_sync.sql
+The website's catalog is website.CourseCatalog, in its own website
+schema because it belongs to the website, not the LMS. CourseId is
+
+the key back to academic.Courses; IsVisible is the "hidden"
+switch — a course that is no longer active is hidden (IsVisible = 0)
+but never deleted from this table.
+
+The sync itself is a single MERGE statement, with three cases:
+New active course (in Courses, not in the catalog) → INSERT.
+  A new inactive course is not inserted: it must not appear.
+
+Course already in the catalog, but code, title or credits changed,
+  or its active flag changed → UPDATE, including IsVisible = 0 when
+  the course was deactivated.
+Catalog row whose course no longer exists in Courses → hide it
+  (IsVisible = 0), never delete it.
+  
+OUTPUT $action shows what each run changed, row by row. The
+comparison is safe from NULLs: Code, Title, CreditHours and the
+active flags are all NOT NULL, so <> behaves as expected.
+Test, as the task asks:
+Run 1: 5 INSERTs (CS-101, CS-201, MATH-101, ENG-101, DSAI-101),
+  all IsVisible = 1.
+Test setup: CS-101 is renamed to 'Introduction to Programming
+  (Updated)' and CS-201 is deactivated (IsActive = 0) in the real
+  Courses table.
+Run 2: exactly 2 UPDATEs — the rename and the deactivation.
+Run 3: nothing — no OUTPUT rows at all. The catalog is already
+  in line, so the sync is a no-op. If run 3 showed changes, the sync
+  would not be stable, and that would be a bug.
+Warning: the test changes real course data — CS-101 stays renamed and
+CS-201 stays inactive afterwards. That is what the task asks to test.
+A commented revert block at the end of the file puts both courses back
+(run it, then run the MERGE once more to sync the catalog back).
