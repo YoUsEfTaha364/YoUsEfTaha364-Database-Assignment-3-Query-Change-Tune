@@ -370,3 +370,34 @@ nothing, and resets the IDENTITY counter. TRUNCATE is only allowed
 because no foreign key points at the staging table. Expected: 3 rows
 
 after the load, 0 after the TRUNCATE.
+
+
+
+
+## Task 12 
+
+# 12.1 — Pass-mark history in the same statement
+
+The history table academic.CoursePassMarkHistory is built first:
+course, old mark, new mark, when (ChangedAtUtc, defaulting to
+
+SYSUTCDATETIME()), and by whom (ChangedByUserId — NULL in a
+script, which has no logged-in user; in the application the caller's
+UserId is passed). Then one UPDATE changes every CS course's pass
+
+mark to 55 and records the history in the same statement with
+OUTPUT ... INTO: DELETED holds the old row, INSERTED holds the
+new row. One statement matters: the change and its history can neve
+
+
+# 12.2
+The archive table communication.AnnouncementArchive is built first.
+It keeps the ORIGINAL Id (no IDENTITY) so an archived announcement
+
+can still be traced back, plus ArchivedAtUtc (defaults to now).
+Then one statement does both jobs: DELETE ... OUTPUT DELETED.* INTO
+
+the archive. A row ends up either in Announcements or in the archive,
+never both and never neither. The filter is
+ExpiresAtUtc < DATEADD(MONTH, -6, SYSUTCDATETIME()); 
+
