@@ -128,10 +128,9 @@ Expected on the stand-in: 3 new rows in Summer 2027, Ids 5–7 —
 CS-101-A (30, Hall A), CS-201-A (25, Hall B), MATH-101-A (40, no location).
 The final SELECT in the file shows them.
 
-
 ## Task06
 
-# expected 
+# expected
 
 SELECT
   |
@@ -145,7 +144,7 @@ NESTED LOOPS (INNER JOIN)
   |                 |
 Invoices seek      StudentProfiles Seek
 
-# differ from execution 
+# differ from execution
 
  appaered index scan because it was search according to 2 columns
 
@@ -160,79 +159,75 @@ Invoices seek      StudentProfiles Seek
 7. **Clustered Index Scan:** Reads and examines rows from the Invoices table using its clustered index.
 8. **Clustered Index Seek:** Locates matching rows in StudentProfiles using its clustered index and the Id value.
 
-
-
-
 ## task07
 
 # 7.1
 
- before it used index scan and read more trhan 4000 
- it uses built in functions that implemented on all colums 
+ before it used index scan and read more trhan 4000
+ it uses built in functions that implemented on all colums
 
  after logical pages read became 77
 
  i used interval and deleted functions
 
- # 7.2
+# 7.2
 
- before 
-  logical reads 1871, 
+ before
+  logical reads 1871,
 
   after
 
   logical reads 72, physical reads 0,
 
-  because using built in functions 
+  because using built in functions
 
 # 7.3
 
- before 
+ before
  logical more than 5000
 
- after 
+ after
  logical 200
 
- because using left function i used like 
+ because using left function i used like
 
 # 7.4
 
- before 
+ before
  logical was 11000
 
- after 
+ after
   logical became 4
 
+  the reason it was used id in incorrect form
 
-  the reason it was used id in incorrect form 
+# 7.5
 
-  # 7.5
-
-  before 
+  before
   logical more than 3
 
-  after 
+  after
   logical 0
 
-  because column uses varchar 
+  because column uses varchar
   and search by Nvarchar
 
 # 7.6
 
-before 
+before
 logical more than 4000
 after
-logical 
+logical
 
-it is case insinsitivr 
-no need for upper function 
-
+it is case insinsitivr
+no need for upper function
 
 # 7.7
+
 before
 more than 5000
 
-after 
+after
 189
 
 # 7.8
@@ -243,7 +238,7 @@ SELECT Id, FirstName, Email
 FROM [identity].Users
 WHERE LastName = ISNULL(@LastName, LastName);
 
-and 
+and
 
 DECLARE @LastName NVARCHAR(100) = N'Hassan';
 
@@ -255,9 +250,9 @@ OPTION (RECOMPILE);
 # task8
 
  i used the example of task 6
- it contained a sort that uses spill to disc 
+ it contained a sort that uses spill to disc
 
- * spill to disc mean : a memory created for specific number of rows 
+- spill to disc mean : a memory created for specific number of rows
    when it needs more than it created memory and use HD make it slow
 
  because it compute remaining and used in order by
@@ -265,13 +260,14 @@ OPTION (RECOMPILE);
 
  i solved by add RemainingAmount column
 
- # task9
-  with no index ->hash match used 
+# task9
 
-  read rows 
+  with no index ->hash match used
+
+  read rows
   compute hash -> stored in hash table
 
-  * stream aggregate is the ncheaper way it sort and if a value repaeated it ignored
+- stream aggregate is the ncheaper way it sort and if a value repaeated it ignored
 
 ### DISTINCT on an Already Unique Column
 
@@ -290,19 +286,19 @@ The execution plan can simply read the values from the clustered index and retur
 
 ## task10
 
-
-
 The choice between numeric IDs and GUIDs depends on the system's requirements, especially storage, performance, and distributed data generation.
 
 # Numeric IDs (INT / BIGINT)
 
 **Advantages:**
+
 - Smaller storage requirements (INT = 4 bytes, BIGINT = 8 bytes).
 - Smaller indexes, which can improve index performance and reduce storage costs.
 - Sequential values generated using IDENTITY can reduce page splits in clustered indexes.
 - Easier to read, debug, and work with.
 
 **Disadvantages:**
+
 - IDs are not guaranteed to be globally unique across independent databases.
 - Generating IDs independently in distributed systems is more difficult.
 - Sequential IDs can expose information about record counts and creation order.
@@ -310,12 +306,14 @@ The choice between numeric IDs and GUIDs depends on the system's requirements, e
 # GUIDs (UNIQUEIDENTIFIER)
 
 **Advantages:**
+
 - Practically globally unique.
 - Can be generated independently by different services or databases.
 - Can be generated before inserting a record into the database.
 - Useful in distributed systems and when merging data from multiple sources.
 
 **Disadvantages:**
+
 - Requires 16 bytes of storage.
 - Produces larger indexes and increases storage requirements.
 - Random GUIDs generated with NEWID() can cause page splits and index fragmentation when used as clustered keys.
@@ -327,3 +325,48 @@ The choice between numeric IDs and GUIDs depends on the system's requirements, e
 - **BIGINT:** For large tables that may require more numeric IDs than INT can support.
 - **GUID:** For distributed systems, microservices, or applications that need to generate unique IDs independently before communicating with the database.
 
+## Task 11
+
+
+# 11.1 — DSAI pass mark to 65
+One UPDATE, courses found by department code 'DSAI' rather than a
+
+hard-coded Id, so it works on the official database too. Expected on
+the stand-in: DSAI-101, 60 → 65.
+
+# 11.2 — Letter grades
+UPDATE delivery.Enrollments SET FinalGrade = CASE ... — 90+ A, 80+ B,
+
+70+ C, 60+ D, below that F. "Finished" means EnrollmentStatusId 2
+
+(Completed) with a FinalScore; enrollments still in progress or with
+no score are left alone (FinalGrade stays NULL). Expected on the
+
+stand-in: score 85 → B, score 55 → F.
+
+# 11.3 — Remove the TA role
+DELETE FROM [identity].Roles WHERE Code = 'TA'. A check runs first:
+
+if any user is still assigned the role, the DELETE fails on the
+
+foreign key, and those UserRoles rows must be removed first. Expected
+
+on the stand-in: 0 users assigned, TA (Id 4) gone, 3 roles remain.
+This undoes exactly what Task 2.5 created.
+
+# 11.4 — Payment staging table
+finance.PaymentStaging mirrors finance.Payments without the
+
+IDENTITY key and without RowVersion — a landing area, not the real
+
+table — and with no foreign keys, so a bad file does not fail the
+
+load on a missing invoice. 3 payments are loaded (invoices found by
+number, methods Cash/Card/Bank Transfer), then the table is emptied
+with TRUNCATE TABLE, not DELETE: DELETE removes rows one by one
+
+and logs every row, while TRUNCATE deallocates the pages, logs almost
+nothing, and resets the IDENTITY counter. TRUNCATE is only allowed
+because no foreign key points at the staging table. Expected: 3 rows
+
+after the load, 0 after the TRUNCATE.
