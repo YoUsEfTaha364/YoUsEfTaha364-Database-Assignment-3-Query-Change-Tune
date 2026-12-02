@@ -1,0 +1,24 @@
+
+
+
+--distinct without index
+
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT DISTINCT CurrencyCode
+FROM finance.Invoices;
+
+SET STATISTICS IO off;
+SET STATISTICS TIME off;
+
+--distinct unique column
+
+SET STATISTICS IO ON;
+SET STATISTICS TIME ON;
+
+SELECT DISTINCT Id
+FROM finance.Invoices;
+
+SET STATISTICS IO off;
+SET STATISTICS TIME off;
